@@ -1,11 +1,11 @@
-window.V=window.V||{};window.V.admin="a1";
+window.V=window.V||{};window.V.admin="a2";
 // لوحة الإدارة: نظرة عامة، مراجعة العروض، طلبات المشترين، الغرف، العروض، المستخدمون، سجل التدقيق
 var atab="ov",ATABS=[["ov","نظرة عامة"],["pd","بانتظار المراجعة"],["bu","طلبات المشترين"],["rm","الغرف"],["ls","كل العروض"],["us","المستخدمون"],["au","سجل التدقيق"]];
 function adm(){$("atabs").innerHTML=ATABS.map(function(t){return'<button class="tab" data-t="'+t[0]+'" aria-selected="'+(t[0]===atab)+'">'+t[1]+'</button>'}).join("");({ov:aOv,pd:aPd,bu:aBu,rm:aRm,ls:aLs,us:aUs,au:aAu})[atab]()}
 $("atabs").onclick=function(e){var b=e.target.closest(".tab");if(b){atab=b.getAttribute("data-t");adm()}};
 async function cnt(tb,col,val){var q=sb.from(tb).select("id",{count:"exact",head:true});if(col)q=q.eq(col,val);var r=await q;return r.count||0}
-async function aOv(){var v=await Promise.all([cnt("profiles"),cnt("listings","status","pending"),cnt("listings","status","needs_info"),cnt("listings","status","awaiting_agreement"),cnt("listings","status","approved"),cnt("deals","status","pending_approval"),cnt("deals","status","room_open")]);
-var L=["المستخدمون","عروض قيد المراجعة","عروض تحتاج استكمال","بانتظار توقيع البائع","عروض منشورة","مشترون بانتظار الاعتماد","غرف مفتوحة"];
+async function aOv(){var v=await Promise.all([cnt("profiles"),cnt("listings","status","pending"),cnt("listings","status","needs_info"),cnt("listings","status","ready"),cnt("listings","status","approved"),cnt("deals","status","pending_approval"),cnt("deals","status","seller_pending"),cnt("deals","status","room_open")]);
+var L=["المستخدمون","عروض قيد المراجعة","عروض تحتاج استكمال","معتمدة بانتظار نشر أصحابها","عروض منشورة","مشترون بانتظار الاعتماد","بانتظار توقيع البائع","غرف مفتوحة"];
 $("abody").innerHTML='<div class="cats">'+L.map(function(x,i){return'<div class="box"><b style="font-size:28px;color:var(--ac)">'+n(v[i])+'</b><p class="note" style="margin:0">'+x+'</p></div>'}).join("")+'</div>'}
 async function adocs(x){var el=$("g_"+x.id);if(!el||!x.details||!x.details.docs)return;var h='';
 for(var k=0;k<x.details.docs.length;k++){var r=await sb.storage.from("inspections").createSignedUrl(String(x.details.docs[k]),3600);if(r.data)h+='<a href="'+r.data.signedUrl+'" target="_blank" rel="noopener"><img src="'+r.data.signedUrl+'" alt="" style="width:100%;border-radius:10px;margin:4px 0"></a>'}
@@ -17,7 +17,7 @@ return'<div class="card"><div class="in"><span class="tag">'+C.n+'</span><h3>'+e
 d.forEach(adocs)}
 async function aBu(){var r=await sb.from("deals").select("id,ref_no,buyer_id,listings(title)").eq("status","pending_approval").order("created_at"),d=r.data||[];
 var ids=d.map(function(x){return x.buyer_id}),em={};
-if(ids.length){var p=await sb.from("profiles").select("id,email").in("id",ids);(p.data||[]).forEach(function(x){em[x.id]=x.email})}
+if(ids.length){var p=await sb.from("profiles").select("id,email,full_name,phone").in("id",ids);(p.data||[]).forEach(function(x){em[x.id]=(x.full_name||"")+" · "+(x.phone||"")+" · "+(x.email||"")})}
 $("abody").innerHTML=d.length?d.map(function(x){return'<div class="row"><span>'+esc(x.ref_no)+' · '+esc(x.listings?x.listings.title:"")+' · '+esc(em[x.buyer_id]||"")+'</span><span style="display:flex;gap:6px"><button class="btn" style="padding:4px 12px" data-d="y" data-id="'+esc(x.id)+'">اعتماد</button><button class="btn o" style="padding:4px 12px" data-d="n" data-id="'+esc(x.id)+'">رفض</button></span></div>'}).join(""):'<p class="note">لا طلبات مشترين بانتظار الاعتماد.</p>'}
 async function aRm(){var r=await sb.from("deals").select("ref_no,room_id,listings(title)").eq("status","room_open").order("created_at",{ascending:false}),d=r.data||[];
 $("abody").innerHTML=d.length?d.map(function(x){var t=x.listings?x.listings.title:"";return'<div class="row"><span>'+esc(x.ref_no)+' · '+esc(t)+'</span><button class="btn o" style="padding:4px 12px" data-r="'+esc(x.room_id)+'" data-t="'+esc(t)+'">فتح الغرفة</button></div>'}).join(""):'<p class="note">لا غرف مفتوحة.</p>'}

@@ -1,9 +1,9 @@
-window.V=window.V||{};window.V.app="a1";
+window.V=window.V||{};window.V.app="a2";
 function fv(l,v,t){if(t==="i")return(v&&v.length)?n(v.length)+" صور":"—";if(t==="c")return(v||[]).map(esc).join("، ")||"—";if(t==="n")return l.indexOf("ريال")>-1?R(v):n(v);return esc(v==null?"":v)}
 function cities(){var s={};items.forEach(function(i){s[i.m]=1});var f=$("fc"),v=f.value;
 f.innerHTML='<option value="">كل المدن</option>'+Object.keys(s).map(function(k){return"<option>"+esc(k)+"</option>"}).join("");f.value=v}
-var STL={pending:"قيد المراجعة",needs_info:"يحتاج استكمال",awaiting_agreement:"بانتظار توقيع عقد الوساطة",approved:"منشور",rejected:"مرفوض",closed:"مغلق"};
-var DST={interest:"بانتظار توقيع عقدك",pending_approval:"بانتظار اعتماد الإدارة",room_open:"الغرفة مفتوحة",rejected:"مرفوض"};
+var STL={pending:"قيد المراجعة",needs_info:"يحتاج استكمال",ready:"معتمد، بانتظار نشرك",approved:"منشور",rejected:"مرفوض",closed:"مغلق"};
+var DST={interest:"بانتظار توقيع عقدك",pending_approval:"بانتظار اعتماد الإدارة",seller_pending:"بانتظار توقيع البائع",room_open:"الغرفة مفتوحة",rejected:"مرفوض"};
 var EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
 function purl(p){return sb.storage.from("photos").getPublicUrl(String(p)).data.publicUrl}
 function badf(q){return q.size>3145728||!EXT[q.type]}
@@ -17,7 +17,7 @@ var t=$("ft").value,c=$("fc").value,l=items.filter(function(i){return(!t||i.c===
 $("gnote").textContent=real?"":"هذه أمثلة تجريبية إلى أن تُنشر عروض حقيقية.";
 $("gr").innerHTML=l.length?l.map(function(i){var C=CATS[i.c],sp=C.f.filter(function(x){return x[0]!=="ask"&&x[2]!=="c"&&x[2]!=="i"}).slice(0,3);
 var ph=real&&i.f.photos&&i.f.photos[0]?'<img src="'+esc(purl(i.f.photos[0]))+'" alt="" loading="lazy">':'<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#mk"/></svg>';
-return'<div class="card"><div class="art">'+ph+'</div><div class="in"><span class="tag">'+C.n+'</span><h3>'+esc(i.t)+'</h3><small>'+esc(i.m)+'</small>'+
+return'<div class="card"><div class="art">'+ph+'</div><div class="in"><span class="tag">'+C.n+'</span>'+(i.h?' <span class="tag" style="background:var(--line);color:var(--mut)">عليه مهتم</span>':'')+'<h3>'+esc(i.t)+'</h3><small>'+esc(i.m)+'</small>'+
 '<div class="meta"><div style="grid-column:1/-1"><span>المطلوب للتنازل</span><b>'+R(i.f.ask)+'</b></div>'+sp.map(function(x){return'<div><span>'+x[1].replace(/ \(ريال\)/,"")+'</span>'+fv(x[1],i.f[x[0]],x[2])+'</div>'}).join("")+'</div>'+
 '<button class="btn" style="width:100%" data-id="'+esc(i.id)+'">عرض التفاصيل</button></div></div>'}).join(""):'<p class="note">لا توجد عروض مطابقة.</p>'}
 $("ft").onchange=draw;$("fc").onchange=draw;
@@ -33,13 +33,14 @@ var ph=real?(i.f.photos||[]).map(function(p){return'<img src="'+esc(purl(p))+'" 
 say('<h3>'+esc(i.t)+'</h3><small style="color:var(--mut)">'+C.n+' · '+esc(i.m)+'</small>'+stg(0)+ph+
 C.f.filter(function(x){return x[2]!=="i"}).map(function(x){return'<div class="row"><span>'+x[1]+'</span><b>'+fv(x[1],i.f[x[0]],x[2])+'</b></div>'}).join("")+
 (i.f.note?'<div class="row"><span>ملاحظات</span><b>'+esc(i.f.note)+'</b></div>':'')+'<div id="gdoc"></div>'+
-'<p class="note">'+C.nt+' يبدأ التواصل بعد توقيع عقد الوساطة واعتماد الإدارة لطلبك.</p><div class="dact"><button class="btn" id="dn">سجّل اهتمامي</button>'+GH+'</div>');
-$("dn").onclick=function(){interest(id)};docs(i)}
+'<p class="note">'+C.nt+' يبدأ التواصل بعد اعتماد الإدارة لطلبك وتوقيع عقد الوساطة.</p><div class="dact">'+(i.h?'<b class="note">عليه مهتم حاليًا.</b>':'<button class="btn" id="dn">سجّل اهتمامي</button>')+GH+'</div>');
+if($("dn"))$("dn").onclick=function(){interest(id)};docs(i)}
 async function interest(id){
 if(!real||!sb){say('<h3>عرض تجريبي</h3><p class="note">هذا مثال توضيحي. تسجيل الاهتمام يعمل على العروض الحقيقية المنشورة.</p><div class="dact">'+GH+'</div>');return}
 if(!me){after=function(){interest(id)};auth(false);return}
+if(!(await profileOk())){profileForm(function(){interest(id)});return}
 var r=await sb.rpc("register_interest",{p_listing:id});
-if(r.error){say('<p class="note">تعذّر تسجيل الاهتمام. لا يمكنك الاهتمام بعرضك.</p><div class="dact">'+GH+'</div>');return}
+if(r.error){say('<p class="note">'+(String(r.error.message).indexOf("active interest")>-1?"عليه مهتم حاليًا، ولا يقبل مهتمًا آخر الآن.":"تعذّر تسجيل الاهتمام. لا يمكنك الاهتمام بعرضك.")+'</p><div class="dact">'+GH+'</div>');loadListings();return}
 var d=await sb.from("deals").select("status").eq("id",r.data).single();
 if(d.data&&d.data.status!=="interest"){say('<h3>لديك طلب قائم</h3><p class="note">تجد حالته في لوحتك (لوحة المشتري).</p><div class="dact">'+GH+'</div>');dash();return}
 agree("buyer",r.data)}
@@ -50,9 +51,9 @@ var S=kind==="seller";
 say('<h3>'+(S?"عقد وساطة البائع":"عقد وساطة المشتري")+'</h3><p class="note">الإصدار '+esc(t.data.version)+'</p><div class="msg" style="white-space:pre-wrap;max-height:260px;overflow:auto">'+esc(t.data.body)+'</div><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="ag" style="width:auto">قرأت العقد وأوافق عليه</label><p class="note" id="am2"></p><div class="dact"><button class="btn" id="ags">توقيع إلكتروني</button>'+GH+'</div>');
 $("ags").onclick=async function(){
 if(!$("ag").checked){$("am2").textContent="يلزم الإقرار بقراءة العقد.";return}
-var r=await sb.rpc(S?"sign_seller_agreement":"sign_buyer_agreement",S?{p_listing:key}:{p_deal:key});
+var r=await sb.rpc(S?"sign_seller_agreement":"sign_buyer_agreement",{p_deal:key});
 if(r.error){$("am2").textContent="تعذّر التوقيع.";return}
-say('<h3>تم التوقيع</h3><p class="note">'+(S?"تم نشر عرضك.":"تم تسجيل اهتمامك، وبانتظار اعتماد الإدارة قبل فتح غرفة الصفقة.")+'</p><div class="dact">'+GH+'</div>');loadListings();dash()}}
+say('<h3>تم التوقيع</h3><p class="note">'+(S?"تم توقيع عقد الوساطة وفُتحت غرفة الصفقة، تجدها في لوحتك.":"تم تسجيل اهتمامك، وبانتظار اعتماد الإدارة قبل فتح غرفة الصفقة.")+'</p><div class="dact">'+GH+'</div>');loadListings();dash()}}
 function aerr(e,su){var c=((e.code||"")+" "+(e.message||"")).toLowerCase();
 if(c.indexOf("rate")>-1)return"تجاوزت الحد المسموح من الطلبات أو رسائل البريد. انتظر ساعة وحاول مجددًا.";
 if(c.indexOf("already")>-1)return"هذا البريد مسجّل مسبقًا. استخدم دخول بدل حساب جديد.";
@@ -84,18 +85,18 @@ var r=await sb.from("messages").insert({negotiation_id:nid,amount:o,body:t});
 if(r.error){$("nn").textContent="تعذّر الإرسال.";return}room(nid,title)}}
 var dtab="s";
 async function dash(){if(!me)return;
-$("dtabs").innerHTML=[["s","لوحة البائع"],["b","لوحة المشتري"]].map(function(t){return'<button class="tab" data-dt="'+t[0]+'" aria-selected="'+(t[0]===dtab)+'">'+t[1]+'</button>'}).join("");
-if(dtab==="s")await dS();else await dB()}
+$("dtabs").innerHTML=[["s","لوحة البائع"],["b","لوحة المشتري"],["p","بياناتي"]].map(function(t){return'<button class="tab" data-dt="'+t[0]+'" aria-selected="'+(t[0]===dtab)+'">'+t[1]+'</button>'}).join("");
+if(dtab==="s")await dS();else if(dtab==="b")await dB();else await dP()}
 async function dS(){
 var L=await sb.from("listings").select("id,title,status,review_note").eq("owner_id",me.id).order("created_at",{ascending:false});
-var D=await sb.from("deals").select("id,ref_no,listing_id,status,room_id").order("created_at",{ascending:false});
+var D=await sb.from("deals").select("id,ref_no,listing_id,status,room_id,buyer_first").order("created_at",{ascending:false});
 var l=L.data||[],ds=D.data||[];
 $("dbody").innerHTML=l.length?l.map(function(x){
 var mine=ds.filter(function(q){return q.listing_id===x.id}),a="";
 if(x.status==="needs_info")a='<p class="note">مطلوب منك: '+esc(x.review_note||"")+'</p><button class="btn" data-e="'+esc(x.id)+'">تعديل وإعادة الإرسال</button>';
 if(x.status==="rejected")a='<p class="note">سبب الرفض: '+esc(x.review_note||"")+'</p>';
-if(x.status==="awaiting_agreement")a='<p class="note">اعتُمد عرضك. وقّع عقد الوساطة ليُنشر.</p><button class="btn" data-sg="'+esc(x.id)+'">قراءة العقد وتوقيعه</button>';
-if(x.status==="approved")a='<p class="note">المهتمون: '+n(mine.length)+'</p>'+mine.map(function(q){return'<div class="row"><span>'+esc(q.ref_no)+' · '+(DST[q.status]||"")+'</span>'+(q.status==="room_open"&&q.room_id?'<button class="btn o" style="padding:4px 12px" data-r="'+esc(q.room_id)+'" data-t="'+esc(x.title)+'">فتح الغرفة</button>':'')+'</div>'}).join("");
+if(x.status==="ready")a='<p class="note">اعتمدت الإدارة عرضك. انشره ليظهر للمشترين.</p><button class="btn" data-pub="'+esc(x.id)+'">نشر العرض</button>';
+if(x.status==="approved")a='<p class="note">المهتمون: '+n(mine.length)+'</p>'+mine.map(function(q){return'<div class="row"><span>'+esc(q.ref_no)+' · '+esc(q.buyer_first||"")+' · '+(DST[q.status]||"")+'</span>'+(q.status==="seller_pending"?'<button class="btn" style="padding:4px 12px" data-sg="'+esc(q.id)+'">قراءة العقد وتوقيعه</button>':'')+(q.status==="room_open"&&q.room_id?'<button class="btn o" style="padding:4px 12px" data-r="'+esc(q.room_id)+'" data-t="'+esc(x.title)+'">فتح الغرفة</button>':'')+'</div>'}).join("");
 return'<div class="box" style="margin-bottom:12px"><b>'+esc(x.title)+'</b> <span class="tag">'+(STL[x.status]||"")+'</span>'+a+'</div>'}).join(""):'<p class="note">لا عروض بعد. اعرض عقدك من قسم "اعرض عقدك".</p>'}
 async function dB(){
 var D=await sb.from("deals").select("id,ref_no,status,room_id,review_note,buyer_id,listings(title)").eq("buyer_id",me.id).order("created_at",{ascending:false}),ds=D.data||[];
@@ -106,7 +107,7 @@ if(q.status==="rejected")a='<p class="note">سبب الرفض: '+esc(q.review_no
 return'<div class="box" style="margin-bottom:12px"><b>'+esc(t)+'</b> <small>'+esc(q.ref_no)+'</small> <span class="tag">'+(DST[q.status]||"")+'</span>'+a+'</div>'}).join(""):'<p class="note">لم تسجّل اهتمامًا بأي عرض بعد.</p>'}
 $("dtabs").onclick=function(e){var b=e.target.closest(".tab");if(b){dtab=b.getAttribute("data-dt");dash()}};
 $("dbody").onclick=function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
-if(d.e)editListing(d.e);else if(d.sg)agree("seller",d.sg);else if(d.bg)agree("buyer",d.bg);else if(d.r)room(d.r,d.t||"")};
+if(d.pub)publish(d.pub);else if(d.pf)profileForm();else if(d.e)editListing(d.e);else if(d.sg)agree("seller",d.sg);else if(d.bg)agree("buyer",d.bg);else if(d.r)room(d.r,d.t||"")};
 var cur="unit",editing=null,editRow=null;
 function form(){
 $("tabs").innerHTML=Object.keys(CATS).map(function(k){return'<button class="tab" data-k="'+k+'" aria-selected="'+(k===cur)+'">'+CATS[k].n+'</button>'}).join("");
@@ -137,6 +138,7 @@ if(!ok){$("sn").textContent="أكمل كل الحقول المطلوبة. الص
 var nt=$("f_note").value.trim();if(nt)f.note=nt;
 if(!sb){$("sn").textContent="الخدمة غير متاحة الآن.";return}
 if(!me){after=function(){$("sb").click()};auth(false);return}
+if(!(await profileOk())){profileForm(function(){$("sb").click()});return}
 $("sn").textContent="جارٍ الرفع...";
 for(var k in up){var x=CATS[cur].f.filter(function(q){return q[0]===k})[0],bk=x[3]==="p"?"photos":"inspections",ps=[];
 for(var j=0;j<up[k].length;j++){var q=up[k][j],pth=me.id+"/"+crypto.randomUUID()+"."+EXT[q.type],u=await sb.storage.from(bk).upload(pth,q,{contentType:q.type});if(u.error){$("sn").textContent="تعذّر رفع الصور.";return}ps.push(pth)}
@@ -149,8 +151,9 @@ var was=editing;editing=null;editRow=null;form();dash();
 $("sn").textContent=was?"أُعيد إرسال عرضك للمراجعة.":"تم استلام عرضك وهو قيد مراجعة الإدارة. تتابع حالته من لوحتك."};
 async function loadListings(){
 if(!sb)return;
-var r=await sb.from("listings").select("id,owner_id,category,title,city,details").eq("status","approved").order("created_at",{ascending:false});
-if(!r.error&&r.data&&r.data.length){items=r.data.map(function(x){return{id:x.id,o:x.owner_id,c:x.category,t:x.title,m:x.city,f:x.details}});real=true}
+var r=await sb.from("listings").select("id,owner_id,category,title,city,details,has_interest").eq("status","approved").order("created_at",{ascending:false});
+if(r.error)r=await sb.from("listings").select("id,owner_id,category,title,city,details").eq("status","approved").order("created_at",{ascending:false});
+if(!r.error&&r.data&&r.data.length){items=r.data.filter(function(x){return CATS[x.category]&&x.details}).map(function(x){return{id:x.id,h:x.has_interest,o:x.owner_id,c:x.category,t:x.title,m:x.city,f:x.details}});real=items.length>0||real}
 cities();draw()}
 async function refresh(){
 var s=await sb.auth.getSession();me=s.data.session?s.data.session.user:null;role="user";
@@ -163,3 +166,16 @@ $("au").onclick=function(){if(!sb)return;if(me)$("dash").scrollIntoView();else a
 $("dso").onclick=async function(){if(sb)await sb.auth.signOut()};
 cities();draw();form();
 if(sb){sb.auth.onAuthStateChange(function(){refresh()});loadListings();refresh()}
+
+async function publish(id){var r=await sb.rpc("publish_listing",{p_id:id});if(!r.error){loadListings();dash()}}
+async function profileOk(){var p=await sb.from("profiles").select("full_name,phone,city").eq("id",me.id).single(),d=p.data||{};return!!(d.full_name&&d.phone&&d.city)}
+async function dP(){var p=await sb.from("profiles").select("full_name,phone,city").eq("id",me.id).single(),d=p.data||{};
+$("dbody").innerHTML='<div class="box"><div class="row"><span>الاسم</span><b>'+esc(d.full_name||"—")+'</b></div><div class="row"><span>الجوال</span><b>'+esc(d.phone||"—")+'</b></div><div class="row"><span>المدينة</span><b>'+esc(d.city||"—")+'</b></div><p class="note">بياناتك لا تظهر للطرف الآخر. يظهر له اسمك الأول فقط، وتراها الإدارة.</p><button class="btn" data-pf="1">'+(d.full_name?"تعديل بياناتي":"إكمال بياناتي")+'</button></div>'}
+async function profileForm(cb){var p=await sb.from("profiles").select("full_name,phone,city").eq("id",me.id).single(),d=p.data||{};
+say('<h3>بياناتك</h3><p class="note">مطلوبة قبل نشر عرض أو تسجيل اهتمام. لا تظهر للطرف الآخر.</p><label for="pn">الاسم الكامل كما في الهوية</label><input id="pn" maxlength="80"><label for="pp">رقم الجوال (أرقام فقط)</label><input id="pp" inputmode="tel" maxlength="16" placeholder="05XXXXXXXX"><label for="pc">المدينة</label><input id="pc" maxlength="60"><p class="note" id="pm" aria-live="polite"></p><div class="dact"><button class="btn" id="ps">حفظ</button>'+GH+'</div>');
+$("pn").value=d.full_name||"";$("pp").value=d.phone||"";$("pc").value=d.city||"";
+$("ps").onclick=async function(){var nm=$("pn").value.trim(),ph=$("pp").value.trim().replace(/[٠-٩]/g,function(c){return"٠١٢٣٤٥٦٧٨٩".indexOf(c)}).replace(/[\s-]/g,""),ct=$("pc").value.trim();
+if(nm.length<3||!/^\+?[0-9]{8,14}$/.test(ph)||ct.length<2){$("pm").textContent="تأكد من الاسم (٣ أحرف فأكثر) والجوال (أرقام فقط) والمدينة.";return}
+var r=await sb.from("profiles").update({full_name:nm,phone:ph,city:ct}).eq("id",me.id);
+if(r.error){$("pm").textContent="تعذّر الحفظ.";return}
+$("dg").close();dash();if(cb)setTimeout(cb,250)}}

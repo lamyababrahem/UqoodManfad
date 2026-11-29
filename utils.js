@@ -1,4 +1,4 @@
-window.V=window.V||{};window.V.utils="a1";
+window.V=window.V||{};window.V.utils="a2";
 // دوال مساعدة: التنسيق، الحماية من XSS، وزر الوضع الليلي
 var $=function(i){return document.getElementById(i)};
 var n=function(v){return Number(v||0).toLocaleString("ar-SA")};
