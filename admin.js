@@ -1,3 +1,4 @@
+window.V=window.V||{};window.V.admin="a1";
 // لوحة الإدارة: نظرة عامة، مراجعة العروض، طلبات المشترين، الغرف، العروض، المستخدمون، سجل التدقيق
 var atab="ov",ATABS=[["ov","نظرة عامة"],["pd","بانتظار المراجعة"],["bu","طلبات المشترين"],["rm","الغرف"],["ls","كل العروض"],["us","المستخدمون"],["au","سجل التدقيق"]];
 function adm(){$("atabs").innerHTML=ATABS.map(function(t){return'<button class="tab" data-t="'+t[0]+'" aria-selected="'+(t[0]===atab)+'">'+t[1]+'</button>'}).join("");({ov:aOv,pd:aPd,bu:aBu,rm:aRm,ls:aLs,us:aUs,au:aAu})[atab]()}
