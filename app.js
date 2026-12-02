@@ -1,4 +1,4 @@
-window.V=window.V||{};window.V.app="a2";
+window.V=window.V||{};window.V.app="a3";
 function fv(l,v,t){if(t==="i")return(v&&v.length)?n(v.length)+" صور":"—";if(t==="c")return(v||[]).map(esc).join("، ")||"—";if(t==="n")return l.indexOf("ريال")>-1?R(v):n(v);return esc(v==null?"":v)}
 function cities(){var s={};items.forEach(function(i){s[i.m]=1});var f=$("fc"),v=f.value;
 f.innerHTML='<option value="">كل المدن</option>'+Object.keys(s).map(function(k){return"<option>"+esc(k)+"</option>"}).join("");f.value=v}
@@ -23,18 +23,13 @@ return'<div class="card"><div class="art">'+ph+'</div><div class="in"><span clas
 $("ft").onchange=draw;$("fc").onchange=draw;
 $("gr").onclick=function(e){var b=e.target.closest("button[data-id]");if(b)openD(b.getAttribute("data-id"))};
 function stg(k){return'<div class="st">'+["العرض","الاعتماد","التفاوض","التنازل"].map(function(x,j){return'<span'+(j<=k?' class="on"':'')+'>'+x+'</span>'}).join("")+'</div>'}
-async function docs(i){var el=$("gdoc");if(!el||!real||!i.f.docs||!i.f.docs.length)return;
-var st=role==="admin"||role==="moderator";
-if(!me||(i.o!==me.id&&!st)){el.innerHTML='<p class="note">صور التوثيق تظهر للإدارة ولصاحب العرض فقط.</p>';return}
-var h='';for(var k=0;k<i.f.docs.length;k++){var r=await sb.storage.from("inspections").createSignedUrl(String(i.f.docs[k]),3600);if(r.data)h+='<a href="'+r.data.signedUrl+'" target="_blank" rel="noopener"><img src="'+r.data.signedUrl+'" alt="" style="width:100%;border-radius:10px;margin:4px 0"></a>'}
-el.innerHTML='<b style="font-size:14px">صور التوثيق</b>'+h}
 function openD(id){var i=find(id),C=CATS[i.c];
 var ph=real?(i.f.photos||[]).map(function(p){return'<img src="'+esc(purl(p))+'" alt="" loading="lazy" style="width:100%;border-radius:10px;margin:4px 0">'}).join(""):"";
 say('<h3>'+esc(i.t)+'</h3><small style="color:var(--mut)">'+C.n+' · '+esc(i.m)+'</small>'+stg(0)+ph+
 C.f.filter(function(x){return x[2]!=="i"}).map(function(x){return'<div class="row"><span>'+x[1]+'</span><b>'+fv(x[1],i.f[x[0]],x[2])+'</b></div>'}).join("")+
-(i.f.note?'<div class="row"><span>ملاحظات</span><b>'+esc(i.f.note)+'</b></div>':'')+'<div id="gdoc"></div>'+
+(i.f.note?'<div class="row"><span>ملاحظات</span><b>'+esc(i.f.note)+'</b></div>':'')+''+
 '<p class="note">'+C.nt+' يبدأ التواصل بعد اعتماد الإدارة لطلبك وتوقيع عقد الوساطة.</p><div class="dact">'+(i.h?'<b class="note">عليه مهتم حاليًا.</b>':'<button class="btn" id="dn">سجّل اهتمامي</button>')+GH+'</div>');
-if($("dn"))$("dn").onclick=function(){interest(id)};docs(i)}
+if($("dn"))$("dn").onclick=function(){interest(id)}}
 async function interest(id){
 if(!real||!sb){say('<h3>عرض تجريبي</h3><p class="note">هذا مثال توضيحي. تسجيل الاهتمام يعمل على العروض الحقيقية المنشورة.</p><div class="dact">'+GH+'</div>');return}
 if(!me){after=function(){interest(id)};auth(false);return}
@@ -115,7 +110,7 @@ var h=(editing?'<div class="full note"><b>وضع التعديل:</b> عدّل م
 CATS[cur].f.forEach(function(x){var id="f_"+x[0];
 if(x[2]==="s")h+='<div><label for="'+id+'">'+x[1]+'</label><select id="'+id+'">'+x[3].map(function(o){return"<option>"+o+"</option>"}).join("")+'</select></div>';
 else if(x[2]==="c")h+='<div class="full"><label>'+x[1]+'</label><div class="chk" id="'+id+'">'+x[3].map(function(o){return'<label><input type="checkbox" value="'+o+'">'+o+'</label>'}).join("")+'</div></div>';
-else if(x[2]==="i")h+='<div class="full"><label for="'+id+'">'+x[1]+'</label><input id="'+id+'" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="note" style="margin:4px 0 0;display:block">'+(x[3]==="p"?"تظهر للجميع بعد موافقة الإدارة.":"تظهر للإدارة ولك فقط.")+' حتى ٣ ميجا للصورة (jpg أو png أو webp).</span></div>';
+else if(x[2]==="i")h+='<div class="full"><label for="'+id+'">'+x[1]+'</label><input id="'+id+'" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="note" style="margin:4px 0 0;display:block">'+(x[3]==="p"?"تظهر للجميع بعد موافقة الإدارة.":"تظهر للإدارة فقط.")+' حتى ٣ ميجا للصورة (jpg أو png أو webp).</span></div>';
 else h+='<div><label for="'+id+'">'+x[1]+'</label><input id="'+id+'" maxlength="200"'+(x[2]==="n"?' type="number" min="0" inputmode="numeric"':'')+'></div>'});
 h+='<div class="full"><label for="f_note">ملاحظات (اختياري)</label><input id="f_note" maxlength="300"></div>';
 $("sf").innerHTML=h;$("sn").textContent="";
