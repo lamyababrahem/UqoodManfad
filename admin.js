@@ -1,4 +1,4 @@
-window.V=window.V||{};window.V.admin="a6";
+window.V=window.V||{};window.V.admin="a7";
 // لوحة الإدارة: نظرة عامة، مراجعة العروض، طلبات المشترين، صفقات قيد المتابعة، العروض، المستخدمون، سجل التدقيق
 var atab="ov",ATABS=[["ov","نظرة عامة"],["pd","بانتظار المراجعة"],["bu","طلبات المشترين"],["rm","صفقات قيد المتابعة"],["dn","سجل الصفقات"],["ls","كل العروض"],["us","المستخدمون"],["au","سجل التدقيق"]];
 function adm(){$("atabs").innerHTML=ATABS.map(function(t){return'<button class="tab" data-t="'+t[0]+'" aria-selected="'+(t[0]===atab)+'">'+t[1]+'</button>'}).join("");({ov:aOv,pd:aPd,bu:aBu,rm:aRm,dn:aDn,ls:aLs,us:aUs,au:aAu})[atab]()}
@@ -7,7 +7,7 @@ async function cnt(tb,col,val){var q=sb.from(tb).select("id",{count:"exact",head
 async function aOv(){var v=await Promise.all([cnt("profiles"),cnt("listings","status","pending"),cnt("listings","status","needs_info"),cnt("listings","status","ready"),cnt("listings","status","approved"),cnt("deals","status","pending_approval"),cnt("deals","status","seller_pending"),cnt("deals","status","in_progress")]);
 var L=["المستخدمون","عروض قيد المراجعة","عروض تحتاج استكمال","معتمدة بانتظار نشر أصحابها","عروض منشورة","مشترون بانتظار الاعتماد","بانتظار توقيع البائع","صفقات قيد المتابعة"];
 $("abody").innerHTML='<div class="cats">'+L.map(function(x,i){return'<div class="box"><b style="font-size:28px;color:var(--ac)">'+n(v[i])+'</b><p class="note" style="margin:0">'+x+'</p></div>'}).join("")+'</div>'}
-async function adocs(x){var el=$("g_"+x.id);if(!el||!x.details)return;var h='',S=[["docs","صور التوثيق"],["sched","جدول الأقساط المدفوعة"]];
+async function adocs(x){var el=$("g_"+x.id);if(!el||!x.details)return;var h='',S=[["docs","صور التوثيق"],["check","صور آخر فحص"],["sched","جدول الأقساط المدفوعة"]];
 for(var s=0;s<S.length;s++){var a=x.details[S[s][0]];if(!a||!a.length)continue;h+='<b style="font-size:14px;display:block;margin-top:8px">'+S[s][1]+'</b>';
 for(var k=0;k<a.length;k++){var r=await sb.storage.from("inspections").createSignedUrl(String(a[k]),3600);if(r.data)h+='<a href="'+r.data.signedUrl+'" target="_blank" rel="noopener"><img src="'+r.data.signedUrl+'" alt="" style="width:100%;border-radius:10px;margin:4px 0"></a>'}}
 el.innerHTML=h}
