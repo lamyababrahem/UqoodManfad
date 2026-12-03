@@ -88,3 +88,5 @@ dialog{max-width:520px;max-height:90vh;overflow:auto}
 .btn.o{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 
 .art img{width:100%;height:100%;object-fit:cover;display:block}
+
+dialog h4{margin:16px 0 4px;color:var(--ac);font-size:15px}
