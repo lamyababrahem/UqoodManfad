@@ -1,9 +1,10 @@
-window.V=window.V||{};window.V.app="a3";
+window.V=window.V||{};window.V.app="a4";
 function fv(l,v,t){if(t==="i")return(v&&v.length)?n(v.length)+" صور":"—";if(t==="c")return(v||[]).map(esc).join("، ")||"—";if(t==="n")return l.indexOf("ريال")>-1?R(v):n(v);return esc(v==null?"":v)}
 function cities(){var s={};items.forEach(function(i){s[i.m]=1});var f=$("fc"),v=f.value;
 f.innerHTML='<option value="">كل المدن</option>'+Object.keys(s).map(function(k){return"<option>"+esc(k)+"</option>"}).join("");f.value=v}
 var STL={pending:"قيد المراجعة",needs_info:"يحتاج استكمال",ready:"معتمد، بانتظار نشرك",approved:"منشور",rejected:"مرفوض",closed:"مغلق"};
-var DST={interest:"بانتظار توقيع عقدك",pending_approval:"بانتظار اعتماد الإدارة",seller_pending:"بانتظار توقيع البائع",room_open:"الغرفة مفتوحة",rejected:"مرفوض"};
+var DSTB={interest:"بانتظار توقيعك على عقد الوساطة",pending_approval:"بانتظار اعتماد الإدارة",seller_pending:"بانتظار قرار البائع",in_progress:"الإدارة تتابع صفقتك وستتواصل معك",rejected:"لم يُعتمد طلبك",seller_declined:"لم يُقبل طلبك",withdrawn:"انسحبت من الطلب",expired:"انتهت المهلة",completed:"تمّت الصفقة",cancelled:"أُلغيت الصفقة"},
+DSTS={interest:"المشتري لم يوقّع بعد",pending_approval:"بانتظار اعتماد الإدارة",seller_pending:"بانتظار قرارك",in_progress:"الإدارة تتابع الصفقة",rejected:"لم تعتمده الإدارة",seller_declined:"رفضتَه",withdrawn:"انسحب المشتري",expired:"انتهت المهلة",completed:"تمّت الصفقة",cancelled:"أُلغيت الصفقة"};
 var EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
 function purl(p){return sb.storage.from("photos").getPublicUrl(String(p)).data.publicUrl}
 function badf(q){return q.size>3145728||!EXT[q.type]}
@@ -22,13 +23,13 @@ return'<div class="card"><div class="art">'+ph+'</div><div class="in"><span clas
 '<button class="btn" style="width:100%" data-id="'+esc(i.id)+'">عرض التفاصيل</button></div></div>'}).join(""):'<p class="note">لا توجد عروض مطابقة.</p>'}
 $("ft").onchange=draw;$("fc").onchange=draw;
 $("gr").onclick=function(e){var b=e.target.closest("button[data-id]");if(b)openD(b.getAttribute("data-id"))};
-function stg(k){return'<div class="st">'+["العرض","الاعتماد","التفاوض","التنازل"].map(function(x,j){return'<span'+(j<=k?' class="on"':'')+'>'+x+'</span>'}).join("")+'</div>'}
+function stg(k){return'<div class="st">'+["العرض","الاعتماد","التوقيع","إتمام الصفقة"].map(function(x,j){return'<span'+(j<=k?' class="on"':'')+'>'+x+'</span>'}).join("")+'</div>'}
 function openD(id){var i=find(id),C=CATS[i.c];
 var ph=real?(i.f.photos||[]).map(function(p){return'<img src="'+esc(purl(p))+'" alt="" loading="lazy" style="width:100%;border-radius:10px;margin:4px 0">'}).join(""):"";
 say('<h3>'+esc(i.t)+'</h3><small style="color:var(--mut)">'+C.n+' · '+esc(i.m)+'</small>'+stg(0)+ph+
 C.f.filter(function(x){return x[2]!=="i"}).map(function(x){return'<div class="row"><span>'+x[1]+'</span><b>'+fv(x[1],i.f[x[0]],x[2])+'</b></div>'}).join("")+
 (i.f.note?'<div class="row"><span>ملاحظات</span><b>'+esc(i.f.note)+'</b></div>':'')+''+
-'<p class="note">'+C.nt+' يبدأ التواصل بعد اعتماد الإدارة لطلبك وتوقيع عقد الوساطة.</p><div class="dact">'+(i.h?'<b class="note">عليه مهتم حاليًا.</b>':'<button class="btn" id="dn">سجّل اهتمامي</button>')+GH+'</div>');
+'<p class="note">'+C.nt+' بعد اعتماد الإدارة لطلبك وتوقيع الطرفين عقد الوساطة، تتواصل معكما الإدارة وتتابع الصفقة.</p><div class="dact">'+(i.h?'<b class="note">عليه مهتم حاليًا.</b>':'<button class="btn" id="dn">سجّل اهتمامي</button>')+GH+'</div>');
 if($("dn"))$("dn").onclick=function(){interest(id)}}
 async function interest(id){
 if(!real||!sb){say('<h3>عرض تجريبي</h3><p class="note">هذا مثال توضيحي. تسجيل الاهتمام يعمل على العروض الحقيقية المنشورة.</p><div class="dact">'+GH+'</div>');return}
@@ -48,7 +49,7 @@ $("ags").onclick=async function(){
 if(!$("ag").checked){$("am2").textContent="يلزم الإقرار بقراءة العقد.";return}
 var r=await sb.rpc(S?"sign_seller_agreement":"sign_buyer_agreement",{p_deal:key});
 if(r.error){$("am2").textContent="تعذّر التوقيع.";return}
-say('<h3>تم التوقيع</h3><p class="note">'+(S?"تم توقيع عقد الوساطة وفُتحت غرفة الصفقة، تجدها في لوحتك.":"تم تسجيل اهتمامك، وبانتظار اعتماد الإدارة قبل فتح غرفة الصفقة.")+'</p><div class="dact">'+GH+'</div>');loadListings();dash()}}
+say('<h3>تم التوقيع</h3><p class="note">'+(S?"تم توقيع عقد الوساطة. ستتواصل معك الإدارة لمتابعة الصفقة.":"تم تسجيل اهتمامك، وبانتظار اعتماد الإدارة، ثم يوقّع البائع وتتواصل معك الإدارة.")+'</p><div class="dact">'+GH+'</div>');loadListings();dash()}}
 function aerr(e,su){var c=((e.code||"")+" "+(e.message||"")).toLowerCase();
 if(c.indexOf("rate")>-1)return"تجاوزت الحد المسموح من الطلبات أو رسائل البريد. انتظر ساعة وحاول مجددًا.";
 if(c.indexOf("already")>-1)return"هذا البريد مسجّل مسبقًا. استخدم دخول بدل حساب جديد.";
@@ -69,40 +70,33 @@ if(r.error){m.textContent=aerr(r.error,su);return}
 if(su&&r.data&&r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){m.textContent="هذا البريد مسجّل مسبقًا. استخدم دخول بدل حساب جديد.";return}
 if(su){m.textContent="تم إنشاء الحساب. أكّد بريدك من الرسالة المرسلة ثم سجّل الدخول."}else{me=r.data.user;$("dg").close();refresh();var fn=after;after=null;if(fn)setTimeout(fn,250)}}}
 
-async function room(nid,title){
-var M=await sb.from("messages").select("sender_id,by_staff,amount,body").eq("negotiation_id",nid).order("created_at"),d=M.data||[];
-say('<h3>غرفة الصفقة'+(title?': '+esc(title):'')+'</h3>'+stg(2)+'<p class="note" style="margin:0 0 8px">الإدارة مشاركة في هذه المحادثة وتطّلع عليها.</p>'+
-(d.length?d.map(function(m){return'<div class="msg"><b>'+(m.by_staff?"الإدارة":(m.sender_id===me.id?"أنا":"الطرف الآخر"))+':</b> '+(m.amount?'عرض '+R(m.amount)+' ':'')+esc(m.body||"")+'</div>'}).join(""):'<p class="note">ابدأ بأول رسالة أو عرض.</p>')+
-'<label for="no">عرض سعر (اختياري، ريال)</label><input id="no" type="number" min="0" inputmode="numeric"><label for="nm">رسالة</label><input id="nm" maxlength="1000"><p class="note" id="nn"></p>'+
-'<div class="dact"><button class="btn" id="ns">إرسال</button>'+GH+'</div>');
-$("ns").onclick=async function(){var o=+$("no").value||null,t=$("nm").value.trim()||null;if(!o&&!t)return;
-var r=await sb.from("messages").insert({negotiation_id:nid,amount:o,body:t});
-if(r.error){$("nn").textContent="تعذّر الإرسال.";return}room(nid,title)}}
+function askOk(t,cb){say('<h3>'+t+'</h3><div class="dact"><button class="btn" id="okb">تأكيد</button>'+GH+'</div>');$("okb").onclick=function(){$("dg").close();cb()}}
+async function act(fn,id){var r=await sb.rpc(fn,{p_deal:id});if(r.error){say('<p class="note">تعذّر تنفيذ الطلب. حدّث الصفحة وحاول مرة أخرى.</p><div class="dact">'+GH+'</div>');return}loadListings();dash()}
 var dtab="s";
 async function dash(){if(!me)return;
 $("dtabs").innerHTML=[["s","لوحة البائع"],["b","لوحة المشتري"],["p","بياناتي"]].map(function(t){return'<button class="tab" data-dt="'+t[0]+'" aria-selected="'+(t[0]===dtab)+'">'+t[1]+'</button>'}).join("");
 if(dtab==="s")await dS();else if(dtab==="b")await dB();else await dP()}
 async function dS(){
 var L=await sb.from("listings").select("id,title,status,review_note").eq("owner_id",me.id).order("created_at",{ascending:false});
-var D=await sb.from("deals").select("id,ref_no,listing_id,status,room_id,buyer_first").order("created_at",{ascending:false});
+var D=await sb.from("deals").select("id,ref_no,listing_id,status,buyer_first").order("created_at",{ascending:false});
 var l=L.data||[],ds=D.data||[];
 $("dbody").innerHTML=l.length?l.map(function(x){
 var mine=ds.filter(function(q){return q.listing_id===x.id}),a="";
 if(x.status==="needs_info")a='<p class="note">مطلوب منك: '+esc(x.review_note||"")+'</p><button class="btn" data-e="'+esc(x.id)+'">تعديل وإعادة الإرسال</button>';
 if(x.status==="rejected")a='<p class="note">سبب الرفض: '+esc(x.review_note||"")+'</p>';
 if(x.status==="ready")a='<p class="note">اعتمدت الإدارة عرضك. انشره ليظهر للمشترين.</p><button class="btn" data-pub="'+esc(x.id)+'">نشر العرض</button>';
-if(x.status==="approved")a='<p class="note">المهتمون: '+n(mine.length)+'</p>'+mine.map(function(q){return'<div class="row"><span>'+esc(q.ref_no)+' · '+esc(q.buyer_first||"")+' · '+(DST[q.status]||"")+'</span>'+(q.status==="seller_pending"?'<button class="btn" style="padding:4px 12px" data-sg="'+esc(q.id)+'">قراءة العقد وتوقيعه</button>':'')+(q.status==="room_open"&&q.room_id?'<button class="btn o" style="padding:4px 12px" data-r="'+esc(q.room_id)+'" data-t="'+esc(x.title)+'">فتح الغرفة</button>':'')+'</div>'}).join("");
+if(x.status==="approved")a='<p class="note">المهتمون: '+n(mine.length)+'</p>'+mine.map(function(q){return'<div class="row"><span>'+esc(q.ref_no)+' · '+esc(q.buyer_first||"")+' · '+(DSTS[q.status]||"")+'</span>'+(q.status==="seller_pending"?'<span style="display:flex;gap:6px"><button class="btn" style="padding:4px 12px" data-sg="'+esc(q.id)+'">قراءة العقد وتوقيعه</button><button class="btn o" style="padding:4px 12px" data-dc="'+esc(q.id)+'">رفض هذا المشتري</button></span>':'')+'</div>'}).join("");
 return'<div class="box" style="margin-bottom:12px"><b>'+esc(x.title)+'</b> <span class="tag">'+(STL[x.status]||"")+'</span>'+a+'</div>'}).join(""):'<p class="note">لا عروض بعد. اعرض عقدك من قسم "اعرض عقدك".</p>'}
 async function dB(){
-var D=await sb.from("deals").select("id,ref_no,status,room_id,review_note,buyer_id,listings(title)").eq("buyer_id",me.id).order("created_at",{ascending:false}),ds=D.data||[];
+var D=await sb.from("deals").select("id,ref_no,status,review_note,buyer_id,listings(title)").eq("buyer_id",me.id).order("created_at",{ascending:false}),ds=D.data||[];
 $("dbody").innerHTML=ds.length?ds.map(function(q){var t=q.listings?q.listings.title:"عرض",a="";
 if(q.status==="interest")a='<button class="btn" data-bg="'+esc(q.id)+'">وقّع عقد الوساطة</button>';
-if(q.status==="room_open"&&q.room_id)a='<button class="btn" data-r="'+esc(q.room_id)+'" data-t="'+esc(t)+'">فتح غرفة الصفقة</button>';
+if(["interest","pending_approval","seller_pending"].indexOf(q.status)>-1)a+=' <button class="btn o" data-w="'+esc(q.id)+'">انسحاب</button>';
 if(q.status==="rejected")a='<p class="note">سبب الرفض: '+esc(q.review_note||"")+'</p>';
-return'<div class="box" style="margin-bottom:12px"><b>'+esc(t)+'</b> <small>'+esc(q.ref_no)+'</small> <span class="tag">'+(DST[q.status]||"")+'</span>'+a+'</div>'}).join(""):'<p class="note">لم تسجّل اهتمامًا بأي عرض بعد.</p>'}
+return'<div class="box" style="margin-bottom:12px"><b>'+esc(t)+'</b> <small>'+esc(q.ref_no)+'</small> <span class="tag">'+(DSTB[q.status]||"")+'</span>'+a+'</div>'}).join(""):'<p class="note">لم تسجّل اهتمامًا بأي عرض بعد.</p>'}
 $("dtabs").onclick=function(e){var b=e.target.closest(".tab");if(b){dtab=b.getAttribute("data-dt");dash()}};
 $("dbody").onclick=function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
-if(d.pub)publish(d.pub);else if(d.pf)profileForm();else if(d.e)editListing(d.e);else if(d.sg)agree("seller",d.sg);else if(d.bg)agree("buyer",d.bg);else if(d.r)room(d.r,d.t||"")};
+if(d.pub)publish(d.pub);else if(d.pf)profileForm();else if(d.e)editListing(d.e);else if(d.sg)agree("seller",d.sg);else if(d.bg)agree("buyer",d.bg);else if(d.w)askOk("تأكيد الانسحاب؟ سيرجع العرض متاحًا لغيرك.",function(){act("withdraw_interest",d.w)});else if(d.dc)askOk("رفض هذا المشتري؟ سيرجع العرض متاحًا لغيره.",function(){act("decline_buyer",d.dc)})};
 var cur="unit",editing=null,editRow=null;
 function form(){
 $("tabs").innerHTML=Object.keys(CATS).map(function(k){return'<button class="tab" data-k="'+k+'" aria-selected="'+(k===cur)+'">'+CATS[k].n+'</button>'}).join("");
@@ -146,6 +140,7 @@ var was=editing;editing=null;editRow=null;form();dash();
 $("sn").textContent=was?"أُعيد إرسال عرضك للمراجعة.":"تم استلام عرضك وهو قيد مراجعة الإدارة. تتابع حالته من لوحتك."};
 async function loadListings(){
 if(!sb)return;
+try{await sb.rpc("expire_stale_deals")}catch(e){}
 var r=await sb.from("listings").select("id,owner_id,category,title,city,details,has_interest").eq("status","approved").order("created_at",{ascending:false});
 if(r.error)r=await sb.from("listings").select("id,owner_id,category,title,city,details").eq("status","approved").order("created_at",{ascending:false});
 if(!r.error&&r.data&&r.data.length){items=r.data.filter(function(x){return CATS[x.category]&&x.details}).map(function(x){return{id:x.id,h:x.has_interest,o:x.owner_id,c:x.category,t:x.title,m:x.city,f:x.details}});real=items.length>0||real}
