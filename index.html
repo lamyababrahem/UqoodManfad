@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
 <script>try{var t=localStorage.getItem("aqm_theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script>window.addEventListener("error",function(e){var d=document.createElement("div");d.setAttribute("style","position:fixed;bottom:0;left:0;right:0;background:#b4474b;color:#fff;padding:8px 12px;font:13px sans-serif;z-index:99;direction:ltr");d.textContent="Error: "+e.message+" ("+String(e.filename||"").split("/").pop()+":"+e.lineno+")";document.body.appendChild(d)})</script>
-<link rel="stylesheet" href="style.css?v=a2">
+<link rel="stylesheet" href="style.css?v=a5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
@@ -34,11 +34,11 @@
 <div class="strip"><div class="w">
 <div><b>٠</b><span>عمولة على البائع</span></div>
 <div><b>٢٫٥٪</b><span>عمولة الصفقة (مقترحة)</span></div>
-<div><b>مجاني</b><span>فتح التواصل والتفاوض</span></div>
+<div><b>مجاني</b><span>عرض عقدك وتسجيل اهتمامك</span></div>
 <div><b>بالضمان</b><span>الدفع (قيد الإعداد)</span></div>
 </div></div>
 
-<section id="cats"><div class="w"><h2>ماذا تقدر تعرض؟</h2><p class="sub">أربع فئات، ولكل فئة تفاصيلها الكاملة قبل أن تبدأ مرحلة التفاوض.</p>
+<section id="cats"><div class="w"><h2>ماذا تقدر تعرض؟</h2><p class="sub">أربع فئات، ولكل فئة تفاصيلها الكاملة قبل أن نبدأ متابعة الصفقة.</p>
 <div class="cats">
 <div class="box"><h3>وحدة سكنية</h3><p class="note">عقود البيع على الخارطة والتمليك بالتقسيط.</p><button class="btn" data-cat="unit">اعرض وحدتك</button></div>
 <div class="box"><h3>سيارة</h3><p class="note">عقود التمويل والتقسيط للسيارات.</p><button class="btn" data-cat="car">اعرض سيارتك</button></div>
@@ -82,14 +82,14 @@
 <div class="steps">
 <div class="step"><h3>اعرض عقدك</h3><p>اختر الفئة (وحدة، سيارة، معدة، أو محل للتقبيل) وأدخل تفاصيلها كاملة.</p></div>
 <div class="step"><h3>نراجع المستندات</h3><p>نتحقق من العقد والإيصالات والمتبقي قبل النشر.</p></div>
-<div class="step"><h3>نفتح التفاوض</h3><p>التواصل مجاني، ويتفاوض المشتري والبائع داخل المنصة.</p></div>
+<div class="step"><h3>توقيع عقد الوساطة</h3><p>يوقّع البائع والمشتري عقد الوساطة، وتعتمد الإدارة المشتري قبل أي تواصل.</p></div>
 <div class="step"><h3>دفع آمن</h3><p>يُحجز مبلغ المشتري عبر جهة دفع مرخصة حتى إتمام التنازل (قيد الإعداد).</p></div>
-<div class="step"><h3>توثيق ونقل</h3><p>نتابع موافقة المطوّر أو الجهة الممولة، ثم يُحوَّل المبلغ لك.</p></div>
+<div class="step"><h3>توثيق ونقل</h3><p>تتواصل معكما الإدارة وتتابع موافقة المطوّر أو الجهة الممولة، ثم يُحوَّل المبلغ لك.</p></div>
 </div></div></section>
 
 <section id="contracts" class="alt"><div class="w">
 <h2>العروض المتاحة</h2>
-<p class="sub">كل عرض بتفاصيل فئته الكاملة، ويمكنك فتح التواصل وبدء التفاوض مجانًا.</p>
+<p class="sub">كل عرض بتفاصيل فئته الكاملة، ويمكنك تسجيل اهتمامك مجانًا.</p>
 <div class="filters">
 <select id="ft" aria-label="الفئة"><option value="">كل الفئات</option><option value="unit">وحدة سكنية</option><option value="car">سيارة</option><option value="equip">رافعة أو معدة</option><option value="shop">محل للتقبيل</option></select>
 <select id="fc" aria-label="المدينة"><option value="">كل المدن</option></select>
@@ -100,7 +100,7 @@
 
 <section id="sell"><div class="w">
 <h2>اعرض عقدك</h2>
-<p class="sub">اختر الفئة وأدخل تفاصيلها كاملة، وبعدها تبدأ مرحلة التفاوض مع المشترين. نراجع العرض قبل النشر.</p>
+<p class="sub">اختر الفئة وأدخل تفاصيلها كاملة، وبعدها نتلقى طلبات المشترين. نراجع العرض قبل النشر.</p>
 <div class="box"><div class="note" id="sg" style="margin:0 0 10px"></div><div class="tabs" id="tabs"></div><div class="sell" id="sf"></div><div class="note" id="sn" aria-live="polite"></div><button class="btn" id="sb" style="margin-top:14px;min-width:200px">انشر العرض</button></div>
 </div></section>
 
@@ -109,7 +109,7 @@
 <div class="std">
 <div class="box"><h3>كل رقم له مصدر</h3><p class="note">نوضح ما هو مؤكد بالمستندات وما هو تقديري.</p></div>
 <div class="box"><h3>مجاني للبائع</h3><p class="note">لا عمولة على البائع إطلاقًا.</p></div>
-<div class="box"><h3>خصوصيتك محفوظة</h3><p class="note">لا إعلان علني ولا أرقام جوال ظاهرة. التواصل داخل المنصة.</p></div>
+<div class="box"><h3>خصوصيتك محفوظة</h3><p class="note">لا إعلان علني ولا أرقام جوال ظاهرة. والإدارة وحدها تتواصل مع الطرفين.</p></div>
 <div class="box"><h3>بدون ضغط</h3><p class="note">نعرض عليك كل الخيارات، حتى لو كان الأفضل أن تكمل عقدك.</p></div>
 </div></div></section>
 
@@ -117,7 +117,7 @@
 <h2>أسئلة شائعة</h2><br>
 <details><summary>هل يمكنني التنازل عن أي عقد؟</summary><p>يعتمد على شروط عقدك وموافقة المطوّر أو الجهة الممولة. نراجع ذلك معك قبل النشر.</p></details>
 <details><summary>متى أستلم فلوسي؟</summary><p>بعد إتمام التنازل رسميًا. وآلية حجز مبلغ المشتري عبر جهة دفع مرخصة قيد الإعداد.</p></details>
-<details><summary>كم تأخذون عمولة؟</summary><p>لا شيء على البائع، وفتح التواصل والتفاوض مجاني. وتُحدَّد عمولة الصفقة (مقترحة ٢٫٥٪) عند الإتمام فقط، وقبل الإطلاق نؤكدها.</p></details>
+<details><summary>كم تأخذون عمولة؟</summary><p>لا شيء على البائع، وتسجيل الاهتمام مجاني. وتُحدَّد عمولة الصفقة (مقترحة ٢٫٥٪) عند الإتمام فقط، وقبل الإطلاق نؤكدها.</p></details>
 <details><summary>هل عقود منفذ استشارة قانونية؟</summary><p>لا. الأرقام استرشادية، والمراجعة النهائية تتم على عقدك الفعلي مع مختصين مؤهلين.</p></details>
 </div></section>
 <section id="dash" hidden><div class="w"><h2>لوحتي</h2><div class="tabs" id="dtabs"></div><div id="dbody"></div><div class="dact" style="margin-top:14px"><button class="btn o" id="dso">تسجيل الخروج</button></div></div></section>
@@ -126,17 +126,17 @@
 
 <footer><div class="w">
 <div class="brand"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><use href="#mk"/></svg><span><b>عقود منفذ</b><small>UQOOD MANFAD</small></span></div>
-نموذج تجريبي: الدفع المعروض محاكاة ولا يتم فيه خصم فعلي، والعقود المعروضة أمثلة، والمنصة لم تحصل بعد على التراخيص اللازمة للتشغيل. © ٢٠٢٦ عقود منفذ. (إصدار a2)
+نموذج تجريبي: الدفع المعروض محاكاة ولا يتم فيه خصم فعلي، والعقود المعروضة أمثلة، والمنصة لم تحصل بعد على التراخيص اللازمة للتشغيل. © ٢٠٢٦ عقود منفذ. (إصدار a5)
 </div></footer>
 
 <dialog id="dg"><div id="db"></div></dialog>
 
-<script src="utils.js?v=a2"></script>
-<script src="config.js?v=a2"></script>
-<script src="data.js?v=a2"></script>
-<script src="calc.js?v=a2"></script>
-<script src="admin.js?v=a2"></script>
-<script src="app.js?v=a2"></script>
-<script>(function(){var k=["utils","config","data","calc","admin","app"],b=k.filter(function(x){return!(window.V&&window.V[x]==="a2")});if(b.length){var d=document.createElement("div");d.setAttribute("style","background:#b4474b;color:#fff;padding:10px 14px;font:14px sans-serif;text-align:center");d.textContent="ملفات الموقع غير متطابقة أو قديمة: "+b.join("، ")+". ارفعي كل الملفات ثم حدّثي الصفحة (Ctrl+Shift+R).";document.body.insertBefore(d,document.body.firstChild)}})()</script>
+<script src="utils.js?v=a5"></script>
+<script src="config.js?v=a5"></script>
+<script src="data.js?v=a5"></script>
+<script src="calc.js?v=a5"></script>
+<script src="admin.js?v=a5"></script>
+<script src="app.js?v=a5"></script>
+<script>(function(){var k=["utils","config","data","calc","admin","app"],b=k.filter(function(x){return!(window.V&&window.V[x]==="a5")});if(b.length){var d=document.createElement("div");d.setAttribute("style","background:#b4474b;color:#fff;padding:10px 14px;font:14px sans-serif;text-align:center");d.textContent="ملفات الموقع غير متطابقة أو قديمة: "+b.join("، ")+". ارفعي كل الملفات ثم حدّثي الصفحة (Ctrl+Shift+R).";document.body.insertBefore(d,document.body.firstChild)}})()</script>
 </body>
 </html>
