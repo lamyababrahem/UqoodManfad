@@ -1,5 +1,5 @@
-window.V=window.V||{};window.V.admin="a4";
-// لوحة الإدارة: نظرة عامة، مراجعة العروض، طلبات المشترين، الغرف، العروض، المستخدمون، سجل التدقيق
+window.V=window.V||{};window.V.admin="a5";
+// لوحة الإدارة: نظرة عامة، مراجعة العروض، طلبات المشترين، صفقات قيد المتابعة، العروض، المستخدمون، سجل التدقيق
 var atab="ov",ATABS=[["ov","نظرة عامة"],["pd","بانتظار المراجعة"],["bu","طلبات المشترين"],["rm","صفقات قيد المتابعة"],["ls","كل العروض"],["us","المستخدمون"],["au","سجل التدقيق"]];
 function adm(){$("atabs").innerHTML=ATABS.map(function(t){return'<button class="tab" data-t="'+t[0]+'" aria-selected="'+(t[0]===atab)+'">'+t[1]+'</button>'}).join("");({ov:aOv,pd:aPd,bu:aBu,rm:aRm,ls:aLs,us:aUs,au:aAu})[atab]()}
 $("atabs").onclick=function(e){var b=e.target.closest(".tab");if(b){atab=b.getAttribute("data-t");adm()}};
@@ -11,10 +11,12 @@ async function adocs(x){var el=$("g_"+x.id);if(!el||!x.details)return;var h='',S
 for(var s=0;s<S.length;s++){var a=x.details[S[s][0]];if(!a||!a.length)continue;h+='<b style="font-size:14px;display:block;margin-top:8px">'+S[s][1]+'</b>';
 for(var k=0;k<a.length;k++){var r=await sb.storage.from("inspections").createSignedUrl(String(a[k]),3600);if(r.data)h+='<a href="'+r.data.signedUrl+'" target="_blank" rel="noopener"><img src="'+r.data.signedUrl+'" alt="" style="width:100%;border-radius:10px;margin:4px 0"></a>'}}
 el.innerHTML=h}
-async function aPd(){var r=await sb.from("listings").select("id,category,title,city,details").eq("status","pending").order("created_at"),d=r.data||[];
+async function pmap(ids){var m={};ids=ids.filter(Boolean);if(ids.length){var p=await sb.from("profiles").select("id,email,full_name,phone").in("id",ids);(p.data||[]).forEach(function(u){m[u.id]=u})}return m}
+function whoS(u){return u?esc((u.full_name||"—")+" · "+(u.phone||"—")+" · "+(u.email||"")):"—"}
+async function aPd(){var r=await sb.from("listings").select("id,owner_id,category,title,city,details").eq("status","pending").order("created_at"),d=r.data||[],om=await pmap(d.map(function(x){return x.owner_id}));
 $("abody").innerHTML=d.length?'<div class="grid">'+d.map(function(x){var C=CATS[x.category];if(!C)return"";
 var ph=(x.details.photos||[]).map(function(p){return'<img src="'+esc(purl(p))+'" alt="" loading="lazy" style="width:100%;border-radius:10px;margin:4px 0">'}).join("");
-return'<div class="card"><div class="in"><span class="tag">'+C.n+'</span><h3>'+esc(x.title)+'</h3><small>'+esc(x.city)+'</small>'+ph+'<div style="margin:10px 0">'+C.f.filter(function(q){return q[2]!=="i"}).map(function(q){return'<div class="row"><span>'+q[1]+'</span><b>'+fv(q[1],x.details[q[0]],q[2])+'</b></div>'}).join("")+'</div><div id="g_'+esc(x.id)+'"></div><div class="dact"><button class="btn" data-a="approve" data-id="'+esc(x.id)+'">اعتماد</button><button class="btn o" data-a="needs_info" data-id="'+esc(x.id)+'">يحتاج استكمال</button><button class="btn o" data-a="reject" data-id="'+esc(x.id)+'">رفض</button></div></div></div>'}).join("")+'</div>':'<p class="note">لا عروض قيد المراجعة.</p>';
+return'<div class="card"><div class="in"><span class="tag">'+C.n+'</span><h3>'+esc(x.title)+'</h3><small>'+esc(x.city)+'</small>'+ph+'<div class="row"><span>صاحب العرض</span><b>'+whoS(om[x.owner_id])+'</b></div>'+'<div style="margin:10px 0">'+C.f.filter(function(q){return q[2]!=="i"}).map(function(q){return'<div class="row"><span>'+q[1]+'</span><b>'+fv(q[1],x.details[q[0]],q[2])+'</b></div>'}).join("")+'</div><div id="g_'+esc(x.id)+'"></div><div class="dact"><button class="btn" data-a="approve" data-id="'+esc(x.id)+'">اعتماد</button><button class="btn o" data-a="needs_info" data-id="'+esc(x.id)+'">يحتاج استكمال</button><button class="btn o" data-a="reject" data-id="'+esc(x.id)+'">رفض</button></div></div></div>'}).join("")+'</div>':'<p class="note">لا عروض قيد المراجعة.</p>';
 d.forEach(adocs)}
 async function aBu(){var r=await sb.from("deals").select("id,ref_no,buyer_id,status_changed_at,listings(title)").eq("status","pending_approval").order("status_changed_at"),d=r.data||[];
 var ids=d.map(function(x){return x.buyer_id}),em={};
@@ -27,11 +29,11 @@ var who=function(id){var u=pr[id];return u?esc((u.full_name||"")+" · "+(u.phone
 $("abody").innerHTML=d.length?d.map(function(x){var t=x.listings?x.listings.title:"";return'<div class="box" style="margin-bottom:12px"><b>'+esc(x.ref_no)+' · '+esc(t)+'</b>'+
 '<div class="row"><span>البائع</span><b>'+who(x.listings&&x.listings.owner_id)+'</b></div><div class="row"><span>المشتري</span><b>'+who(x.buyer_id)+'</b></div>'+
 '<div class="dact"><button class="btn" data-c="completed" data-id="'+esc(x.id)+'">تمّت</button><button class="btn o" data-c="cancelled" data-id="'+esc(x.id)+'">ملغاة</button></div></div>'}).join(""):'<p class="note">لا صفقات قيد المتابعة.</p>'}
-async function aLs(){var r=await sb.from("listings").select("id,category,title,city,status").order("created_at",{ascending:false}).limit(100),d=r.data||[];
-$("abody").innerHTML=d.length?d.map(function(x){return'<div class="row"><span>'+esc(x.title)+' · '+esc(x.city)+' <small>('+(CATS[x.category]?CATS[x.category].n:"")+' · '+(STL[x.status]||"")+')</small></span>'+(x.status!=="closed"?'<button class="btn o" style="padding:4px 12px" data-a="close" data-id="'+esc(x.id)+'">إغلاق</button>':'')+'</div>'}).join(""):'<p class="note">لا عروض.</p>'}
-async function aUs(){var r=await sb.from("profiles").select("id,email,role").order("created_at",{ascending:false}).limit(200),d=r.data||[];
+async function aLs(){var r=await sb.from("listings").select("id,owner_id,category,title,city,status").order("created_at",{ascending:false}).limit(100),d=r.data||[],om=await pmap(d.map(function(x){return x.owner_id}));
+$("abody").innerHTML=d.length?d.map(function(x){return'<div class="row"><span>'+esc(x.title)+' · '+esc(x.city)+' <small>('+(CATS[x.category]?CATS[x.category].n:"")+' · '+(STL[x.status]||"")+')</small><br><small>'+whoS(om[x.owner_id])+'</small></span>'+(x.status!=="closed"?'<button class="btn o" style="padding:4px 12px" data-a="close" data-id="'+esc(x.id)+'">إغلاق</button>':'')+'</div>'}).join(""):'<p class="note">لا عروض.</p>'}
+async function aUs(){var r=await sb.from("profiles").select("id,email,role,full_name,phone").order("created_at",{ascending:false}).limit(200),d=r.data||[];
 var O=function(x,v,t){return'<option value="'+v+'"'+(x.role===v?" selected":"")+'>'+t+'</option>'};
-$("abody").innerHTML=d.length?d.map(function(x){return'<div class="row"><span>'+esc(x.email||x.id.slice(0,8))+'</span>'+(role==="admin"?'<select data-u="'+esc(x.id)+'" aria-label="الدور" style="width:auto">'+O(x,"user","مستخدم")+O(x,"moderator","مشرف")+O(x,"admin","أدمن")+'</select>':'<b>'+esc(x.role)+'</b>')+'</div>'}).join(""):'<p class="note">لا مستخدمين.</p>'}
+$("abody").innerHTML=d.length?d.map(function(x){return'<div class="row"><span>'+whoS(x)+'</span>'+(role==="admin"?'<select data-u="'+esc(x.id)+'" aria-label="الدور" style="width:auto">'+O(x,"user","مستخدم")+O(x,"moderator","مشرف")+O(x,"admin","أدمن")+'</select>':'<b>'+esc(x.role)+'</b>')+'</div>'}).join(""):'<p class="note">لا مستخدمين.</p>'}
 async function aAu(){var r=await sb.from("audit_log").select("action,entity,detail,at").order("at",{ascending:false}).limit(50),d=r.data||[];
 $("abody").innerHTML=d.length?d.map(function(x){return'<div class="row"><span>'+esc(x.action)+' · '+esc(x.entity||"")+' '+esc(JSON.stringify(x.detail||{}))+'</span><small>'+esc(new Date(x.at).toLocaleString("ar-SA"))+'</small></div>'}).join(""):'<p class="note">لا سجلات بعد.</p>'}
 $("abody").onclick=async function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;

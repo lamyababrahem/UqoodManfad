@@ -1,4 +1,4 @@
-window.V=window.V||{};window.V.app="a4";
+window.V=window.V||{};window.V.app="a5";
 function fv(l,v,t){if(t==="i")return(v&&v.length)?n(v.length)+" صور":"—";if(t==="c")return(v||[]).map(esc).join("، ")||"—";if(t==="n")return l.indexOf("ريال")>-1?R(v):n(v);return esc(v==null?"":v)}
 function cities(){var s={};items.forEach(function(i){s[i.m]=1});var f=$("fc"),v=f.value;
 f.innerHTML='<option value="">كل المدن</option>'+Object.keys(s).map(function(k){return"<option>"+esc(k)+"</option>"}).join("");f.value=v}
@@ -8,7 +8,8 @@ DSTS={interest:"المشتري لم يوقّع بعد",pending_approval:"بان�
 var EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
 function purl(p){return sb.storage.from("photos").getPublicUrl(String(p)).data.publicUrl}
 function badf(q){return q.size>3145728||!EXT[q.type]}
-var GH='<button class="btn o" id="dx">إغلاق</button>',after=null;
+var GH='<button class="btn o" id="dx">إغلاق</button>',after=null,PF=false;
+$("dg").addEventListener("cancel",function(e){if(PF)e.preventDefault()});
 function say(h){$("db").innerHTML=h;if(!$("dg").open)$("dg").showModal();var x=$("dx");if(x)x.onclick=function(){$("dg").close()}}
 function askNote(t,cb){say('<h3>'+t+'</h3><label for="nt">ملاحظة</label><input id="nt" maxlength="300"><div class="dact"><button class="btn" id="nok">تأكيد</button>'+GH+'</div>');
 $("nok").onclick=function(){var v=$("nt").value.trim();$("dg").close();cb(v)}}
@@ -151,7 +152,8 @@ if(me){var p=await sb.from("profiles").select("role").eq("id",me.id).single();if
 $("au").textContent=me?"لوحتي":"دخول";
 $("sg").innerHTML=me?"":'<b>يلزم تسجيل الدخول لنشر عرض أو تسجيل اهتمام.</b> <button class="btn o" id="sgb" style="padding:4px 14px">دخول</button>';var sgb=$("sgb");if(sgb)sgb.onclick=function(){auth(false)};
 var st=role==="admin"||role==="moderator";$("admin").hidden=!st;$("nad").hidden=!st;$("dash").hidden=!me;$("ndash").hidden=!me;
-if(st)adm();if(me)dash()}
+if(st)adm();if(me)dash();
+if(me&&!st&&!($("dg").open&&$("pn"))&&!(await profileOk()))profileForm(null,true)}
 $("au").onclick=function(){if(!sb)return;if(me)$("dash").scrollIntoView();else auth(false)};
 $("dso").onclick=async function(){if(sb)await sb.auth.signOut()};
 cities();draw();form();
@@ -161,11 +163,12 @@ async function publish(id){var r=await sb.rpc("publish_listing",{p_id:id});if(!r
 async function profileOk(){var p=await sb.from("profiles").select("full_name,phone,city").eq("id",me.id).single(),d=p.data||{};return!!(d.full_name&&d.phone&&d.city)}
 async function dP(){var p=await sb.from("profiles").select("full_name,phone,city").eq("id",me.id).single(),d=p.data||{};
 $("dbody").innerHTML='<div class="box"><div class="row"><span>الاسم</span><b>'+esc(d.full_name||"—")+'</b></div><div class="row"><span>الجوال</span><b>'+esc(d.phone||"—")+'</b></div><div class="row"><span>المدينة</span><b>'+esc(d.city||"—")+'</b></div><p class="note">بياناتك لا تظهر للطرف الآخر. يظهر له اسمك الأول فقط، وتراها الإدارة.</p><button class="btn" data-pf="1">'+(d.full_name?"تعديل بياناتي":"إكمال بياناتي")+'</button></div>'}
-async function profileForm(cb){var p=await sb.from("profiles").select("full_name,phone,city").eq("id",me.id).single(),d=p.data||{};
-say('<h3>بياناتك</h3><p class="note">مطلوبة قبل نشر عرض أو تسجيل اهتمام. لا تظهر للطرف الآخر.</p><label for="pn">الاسم الكامل كما في الهوية</label><input id="pn" maxlength="80"><label for="pp">رقم الجوال (أرقام فقط)</label><input id="pp" inputmode="tel" maxlength="16" placeholder="05XXXXXXXX"><label for="pc">المدينة</label><input id="pc" maxlength="60"><p class="note" id="pm" aria-live="polite"></p><div class="dact"><button class="btn" id="ps">حفظ</button>'+GH+'</div>');
+async function profileForm(cb,forced){var p=await sb.from("profiles").select("full_name,phone,city").eq("id",me.id).single(),d=p.data||{};
+say('<h3>بياناتك</h3><p class="note">'+(forced?"أكمل بياناتك للمتابعة، فهي مطلوبة لكل مستخدم.":"مطلوبة قبل نشر عرض أو تسجيل اهتمام.")+' لا تظهر للطرف الآخر وتراها الإدارة فقط.</p><label for="pn">الاسم الكامل كما في الهوية</label><input id="pn" maxlength="80"><label for="pp">رقم الجوال (أرقام فقط)</label><input id="pp" inputmode="tel" maxlength="16" placeholder="05XXXXXXXX"><label for="pc">المدينة</label><input id="pc" maxlength="60"><p class="note" id="pm" aria-live="polite"></p><div class="dact"><button class="btn" id="ps">حفظ</button>'+(forced?'<button class="btn o" id="pso">تسجيل الخروج</button>':GH)+'</div>');
+if(forced){PF=true;$("pso").onclick=async function(){PF=false;$("dg").close();if(sb)await sb.auth.signOut()}}
 $("pn").value=d.full_name||"";$("pp").value=d.phone||"";$("pc").value=d.city||"";
 $("ps").onclick=async function(){var nm=$("pn").value.trim(),ph=$("pp").value.trim().replace(/[٠-٩]/g,function(c){return"٠١٢٣٤٥٦٧٨٩".indexOf(c)}).replace(/[\s-]/g,""),ct=$("pc").value.trim();
 if(nm.length<3||!/^\+?[0-9]{8,14}$/.test(ph)||ct.length<2){$("pm").textContent="تأكد من الاسم (٣ أحرف فأكثر) والجوال (أرقام فقط) والمدينة.";return}
 var r=await sb.from("profiles").update({full_name:nm,phone:ph,city:ct}).eq("id",me.id);
 if(r.error){$("pm").textContent="تعذّر الحفظ.";return}
-$("dg").close();dash();if(cb)setTimeout(cb,250)}}
+PF=false;$("dg").close();dash();if(cb)setTimeout(cb,250)}}
