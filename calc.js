@@ -1,4 +1,4 @@
-window.V=window.V||{};window.V.calc="a7";
+window.V=window.V||{};window.V.calc="a8";
 // حاسبة الإلغاء مقابل التنازل
 function calc(){
 var p=+$("cp").value||0,d=+$("cd").value||0,x=+$("cx").value||0,y=+$("cy").value||1;
