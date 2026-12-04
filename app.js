@@ -1,4 +1,4 @@
-window.V=window.V||{};window.V.app="a7";
+window.V=window.V||{};window.V.app="a10";
 function fv(l,v,t){if(t==="i")return(v&&v.length)?n(v.length)+" صور":"—";if(t==="c")return(v||[]).map(esc).join("، ")||"—";if(t==="n")return l.indexOf("ريال")>-1?R(v):n(v);return esc(v==null?"":v)}
 function cities(){var s={};items.forEach(function(i){s[i.m]=1});var f=$("fc"),v=f.value;
 f.innerHTML='<option value="">كل المدن</option>'+Object.keys(s).map(function(k){return"<option>"+esc(k)+"</option>"}).join("");f.value=v}
@@ -142,9 +142,9 @@ $("sn").textContent=was?"أُعيد إرسال عرضك للمراجعة.":"تم
 async function loadListings(){
 if(!sb)return;
 try{await sb.rpc("expire_stale_deals")}catch(e){}
-var r=await sb.from("listings").select("id,owner_id,category,title,city,details,has_interest").eq("status","approved").order("created_at",{ascending:false});
-if(r.error)r=await sb.from("listings").select("id,owner_id,category,title,city,details").eq("status","approved").order("created_at",{ascending:false});
-if(!r.error&&r.data&&r.data.length){items=r.data.filter(function(x){return CATS[x.category]&&x.details}).map(function(x){return{id:x.id,h:x.has_interest,o:x.owner_id,c:x.category,t:x.title,m:x.city,f:x.details}});real=items.length>0||real}
+var r=await sb.from("listings").select("id,category,title,city,details,has_interest").eq("status","approved").order("created_at",{ascending:false});
+if(r.error)r=await sb.from("listings").select("id,category,title,city,details").eq("status","approved").order("created_at",{ascending:false});
+if(!r.error&&r.data&&r.data.length){items=r.data.filter(function(x){return CATS[x.category]&&x.details}).map(function(x){return{id:x.id,h:x.has_interest,c:x.category,t:x.title,m:x.city,f:x.details}});real=items.length>0||real}
 cities();draw()}
 async function refresh(){
 var s=await sb.auth.getSession();me=s.data.session?s.data.session.user:null;role="user";

@@ -1,4 +1,4 @@
-window.V=window.V||{};window.V.admin="a7";
+window.V=window.V||{};window.V.admin="a10";
 // لوحة الإدارة: نظرة عامة، مراجعة العروض، طلبات المشترين، صفقات قيد المتابعة، العروض، المستخدمون، سجل التدقيق
 var atab="ov",ATABS=[["ov","نظرة عامة"],["pd","بانتظار المراجعة"],["bu","طلبات المشترين"],["rm","صفقات قيد المتابعة"],["dn","سجل الصفقات"],["ls","كل العروض"],["us","المستخدمون"],["au","سجل التدقيق"]];
 function adm(){$("atabs").innerHTML=ATABS.map(function(t){return'<button class="tab" data-t="'+t[0]+'" aria-selected="'+(t[0]===atab)+'">'+t[1]+'</button>'}).join("");({ov:aOv,pd:aPd,bu:aBu,rm:aRm,dn:aDn,ls:aLs,us:aUs,au:aAu})[atab]()}
